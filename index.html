@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101010"><title>SHYAKTAK | شياكتك</title>
+<style>
+:root{--bg:#0d0d0d;--panel:#181818;--gold:#c9a45c;--muted:#aaa;--line:#333}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f5f1e8;font-family:Tahoma,Arial,sans-serif}
+.wrap{max-width:1100px;margin:auto;padding:0 18px}.top{background:#111;border-bottom:1px solid var(--line)}
+nav{height:70px;display:flex;align-items:center;justify-content:space-between}.logo{color:var(--gold);font-size:25px;font-weight:bold;letter-spacing:3px}
+button,.btn{background:var(--gold);color:#111;border:0;border-radius:5px;padding:12px 18px;font-weight:bold;cursor:pointer}
+.hero{text-align:center;padding:65px 15px;background:radial-gradient(ellipse at top,#382b19,transparent 70%)}
+.hero h1{font-size:clamp(32px,7vw,55px);margin:14px}.hero p{color:#bbb;line-height:2}
+h2{font-size:24px}.muted{color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;padding:15px 0 55px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.photo{height:260px;display:grid;place-items:center;background:linear-gradient(140deg,#292929,#111);color:#b99a5c;font-size:24px;letter-spacing:4px}
+.info{padding:16px}.price{color:var(--gold);font-weight:bold}.info button{width:100%;margin-top:12px}
+footer{text-align:center;border-top:1px solid var(--line);padding:25px;color:#999;font-size:13px}
+.modal{display:none;position:fixed;inset:0;background:#000b;z-index:4;overflow:auto;padding:15px}.modal.open{display:block}
+.sheet{max-width:520px;margin:30px auto;background:#191919;border:1px solid #665333;border-radius:10px;padding:22px}
+.close{float:left;background:transparent;color:white;font-size:25px;padding:0}.field{display:grid;gap:7px;margin:14px 0}
+input,select,textarea{background:#0d0d0d;color:white;border:1px solid #555;border-radius:5px;padding:12px;width:100%}
+.choices{display:flex;gap:8px;flex-wrap:wrap}.choice{border:1px solid #666;padding:9px 13px;border-radius:5px;cursor:pointer}.choice.active{border-color:var(--gold);color:var(--gold)}
+.line{display:flex;justify-content:space-between;padding:14px 0;border-top:1px solid #444;margin-top:15px}
+@media(max-width:700px){.grid{grid-template-columns:repeat(2,1fr);gap:10px}.photo{height:175px}.info{padding:11px}}
+</style></head>
+<body>
+<header class="top"><nav class="wrap"><div class="logo">SHYAKTAK</div><button onclick="openCart()">السلة (<span id="count">0</span>)</button></nav></header>
+<section class="hero"><div class="wrap"><div style="color:var(--gold);letter-spacing:3px">STYLE THAT SPEAKS</div><h1>اختار شياكتك</h1><p>تصفح منتجاتنا واختار المقاس واللون واطلب مباشرة<br>من غير إنشاء حساب.</p><a class="btn" href="#products">تسوق الآن</a></div></section>
+<main class="wrap" id="products"><h2>منتجات شياكتك</h2><p class="muted">المنتجات المعروضة حالياً بيانات تجريبية لحين إضافة الكتالوج الحقيقي.</p><div class="grid" id="grid"></div></main>
+<footer>SHYAKTAK © <span id="year"></span> — شياكتك في كل تفصيلة</footer>
+<div class="modal" id="productModal"><div class="sheet"><button class="close" onclick="closeModal('productModal')">×</button><h2 id="pname"></h2><div class="field"><label>المقاس</label><div class="choices" id="sizes"></div></div><div class="field"><label>اللون</label><div class="choices" id="colors"></div></div><div class="field"><label>الكمية</label><input id="qty" type="number" min="1" max="10" value="1"></div><div class="line"><span>السعر</span><b class="price" id="pprice"></b></div><button style="width:100%" onclick="addCart()">أضف للسلة</button></div></div>
+<div class="modal" id="cartModal"><div class="sheet"><button class="close" onclick="closeModal('cartModal')">×</button><h2>سلة المشتريات</h2><div id="cartItems"></div><div class="line"><span>الإجمالي</span><b class="price" id="total"></b></div><button style="width:100%" onclick="checkout()">إتمام الطلب بدون تسجيل</button></div></div>
+<div class="modal" id="checkoutModal"><div class="sheet"><button class="close" onclick="closeModal('checkoutModal')">×</button><h2>بيانات التوصيل</h2><form id="orderForm"><div class="field"><label>الاسم بالكامل</label><input name="name" required></div><div class="field"><label>رقم الموبايل</label><input name="phone" required inputmode="tel"></div><div class="field"><label>المحافظة</label><input name="governorate" required></div><div class="field"><label>العنوان بالتفصيل</label><textarea name="address" required rows="3"></textarea></div><div class="field"><label>ملاحظات</label><textarea name="notes" rows="2"></textarea></div><p class="muted">هذه نسخة تجريبية: لن يتم إرسال أو حفظ الطلب قبل ربط قاعدة البيانات وخدمة الطلبات.</p><button type="submit" style="width:100%">تأكيد الطلب</button></form></div></div>
+<script>
+const products=[{id:1,name:"هودي شياكتك - تجريبي",price:250,sizes:["S","M","L","XL","XXL"],colors:["أسود","أوف وايت","رمادي"]}];
+let chosen=null,cart=[];
+const $=id=>document.getElementById(id);
+$("year").textContent=new Date().getFullYear();
+function render(){ $("grid").innerHTML=products.map(p=>'<article class="card"><div class="photo">SHYAKTAK</div><div class="info"><h3>'+p.name+'</h3><p class="price">'+p.price+' جنيه</p><button onclick="openProduct('+p.id+')">اختار المنتج</button></div></article>').join("");}
+function openProduct(id){chosen=products.find(p=>p.id===id);$("pname").textContent=chosen.name;$("pprice").textContent=chosen.price+" جنيه";$("sizes").innerHTML=chosen.sizes.map((v,i)=>'<span class="choice '+(!i?'active':'')+'" onclick="pick(this)">'+v+'</span>').join("");$("colors").innerHTML=chosen.colors.map((v,i)=>'<span class="choice '+(!i?'active':'')+'" onclick="pick(this)">'+v+'</span>').join("");$("qty").value=1;$("productModal").classList.add("open")}
+function pick(el){[...el.parentNode.children].forEach(x=>x.classList.remove("active"));el.classList.add("active")}
+function addCart(){const size=$("sizes").querySelector(".active")?.textContent,color=$("colors").querySelector(".active")?.textContent,qty=Math.max(1,Math.min(10,Number($("qty").value)||1));if(!size||!color)return;cart.push({...chosen,size,color,qty});$("count").textContent=cart.reduce((a,x)=>a+x.qty,0);closeModal("productModal")}
+function openCart(){$("cartItems").innerHTML=cart.length?cart.map(x=>'<p>'+x.name+' — '+x.size+' / '+x.color+' × '+x.qty+'</p>').join(""):"السلة فارغة";$("total").textContent=cart.reduce((a,x)=>a+x.price*x.qty,0)+" جنيه";$("cartModal").classList.add("open")}
+function checkout(){if(!cart.length){alert("السلة فارغة");return}closeModal("cartModal");$("checkoutModal").classList.add("open")}
+function closeModal(id){$(id).classList.remove("open")}
+$("orderForm").addEventListener("submit",e=>{e.preventDefault();alert("المتجر ما زال تجريبياً. لم يتم إرسال الطلب أو حفظه. سنفعّل استقبال الطلبات بعد ربط قاعدة البيانات ولوحة الإدارة وإشعار واتساب.");});
+render();
+</script></body></html>
